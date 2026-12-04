@@ -1,0 +1,12 @@
+{
+  "name": "erkun-haber-studio",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Erkun Haber Studio: kaynak tabanlı kare haber slaytları",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/run.js",
+    "kontrol": "node test/check-sources.js"
+  }
+}

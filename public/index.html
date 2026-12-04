@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erkun Haber Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230A0D14'/%3E%3Crect x='8' y='7' width='7' height='18' fill='%23E5233D'/%3E%3Crect x='17' y='7' width='7' height='18' fill='%232F6BFF'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a0d14">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/jszip.min.js" defer></script>
+<script src="vendor/jspdf.umd.min.js" defer></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<script>
+  if (location.protocol === 'file:') document.addEventListener('DOMContentLoaded', function () {
+    document.body.innerHTML = '<div class="filenote"><h1>Erkun Haber Studio</h1><p>Haber toplayabilmesi için Studio’yu klasördeki <b>Baslat</b> dosyasıyla açın.</p></div>';
+  });
+</script>
+
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span><span>Erkun Haber Studio</span></div>
+  <nav class="steps" aria-label="Adımlar">
+    <button data-step="konu"><b>1</b>Konu</button>
+    <button data-step="haber"><b>2</b>Haberler</button>
+    <button data-step="tasarim"><b>3</b>Tasarım</button>
+    <button data-step="duzenle"><b>4</b>Düzenle</button>
+    <button data-step="indir"><b>5</b>İndir</button>
+  </nav>
+  <p id="status" class="status" role="status"></p>
+  <div class="tools">
+    <button id="btnArchive" class="btn ghost small">Arşiv</button>
+  </div>
+  <div id="progress" class="progress" hidden><i></i></div>
+</header>
+
+<main>
+  <!-- 1. Konu -->
+  <section class="view" data-view="konu">
+    <div class="konu">
+      <div class="today">
+        <p class="date" id="today"></p>
+        <h1>Bugün ne hazırlayalım?</h1>
+        <p class="lede">Bir konu seçin; haberler büyük yayınlardan toplanır, aynı olay tek başlıkta birleşir ve en çok konuşulanlar öne çıkar.</p>
+        <div class="quick">
+          <h2>Günün bülteni</h2>
+          <p>En çok yayında yer alan haberlerden tek tıkla hazır paket.</p>
+          <div id="editions" class="seg" role="group" aria-label="Bülten zamanı">
+            <button data-v="sabah">Sabah</button><button data-v="aksam">Akşam</button><button data-v="gunluk">Günlük özet</button>
+          </div>
+          <button id="btnAuto" class="btn accent big">Bülteni hazırla</button>
+        </div>
+      </div>
+      <div id="conceptList" class="concepts"></div>
+    </div>
+  </section>
+
+  <!-- 2. Haberler -->
+  <section class="view" data-view="haber">
+    <div class="toolbar">
+      <div class="where"><button id="btnBack" class="btn small ghost">Konu değiştir</button><h1 id="conceptTitle"></h1></div>
+      <button id="btnFilters" class="btn small filtertoggle" aria-expanded="false" aria-controls="filters">Filtreler</button>
+      <div class="filters" id="filters">
+        <input id="fSearch" type="search" placeholder="Haberlerde ara" aria-label="Haberlerde ara">
+        <select id="fTime" aria-label="Zaman aralığı">
+          <option value="">Zaman: otomatik</option>
+          <option value="8">Son 8 saat</option>
+          <option value="24">Son 24 saat</option>
+          <option value="48">Son 2 gün</option>
+          <option value="168">Son 7 gün</option>
+          <option value="date">Belirli bir gün</option>
+        </select>
+        <input id="fDate" type="date" aria-label="Gün seçin" hidden>
+        <select id="fCategory" aria-label="Kategori"><option value="">Tüm kategoriler</option></select>
+        <select id="fSort" aria-label="Sıralama">
+          <option value="popularity">En popüler</option>
+          <option value="coverage">En çok kaynak</option>
+          <option value="published">En yeni</option>
+        </select>
+        <label class="check"><input type="checkbox" id="fMulti"> En az 2 kaynak</label>
+        <label class="check" id="intlWrap" hidden><input type="checkbox" id="international"> Yabancı yayınlar</label>
+        <input id="fWatch" type="text" placeholder="Takip: metro, faiz, Ankara" aria-label="Takip edilen kelimeler, virgülle ayırın">
+        <button id="btnRescan" class="btn small">Yenile</button>
+      </div>
+      <div id="sourceHealth" class="health" hidden></div>
+    </div>
+    <div id="newsList" class="newsgrid"></div>
+    <div class="tray">
+      <strong id="selCount">Haber seçilmedi</strong>
+      <span class="pick">İlk <input id="topN" type="number" min="1" max="40" value="8" aria-label="Seçilecek haber sayısı"> <button id="btnTop" class="btn small">haberi seç</button></span>
+      <button id="btnNone" class="btn small ghost">Seçimi temizle</button>
+      <button id="btnGenerate" class="btn accent" disabled>Slaytları hazırla</button>
+    </div>
+  </section>
+
+  <!-- 3. Tasarım -->
+  <section class="view" data-view="tasarim">
+    <div class="studio">
+      <div class="viewer">
+        <select id="pkgSelect" aria-label="Paket" hidden></select>
+        <div class="stage"><button id="stageCanvas" class="canvaswrap" aria-label="Sayfayı büyüt"><canvas id="canvas"></canvas></button></div>
+        <div class="pager">
+          <button id="btnPrev" class="btn small" aria-label="Önceki sayfa">‹</button>
+          <span id="pageInfo"></span>
+          <button id="btnNext" class="btn small" aria-label="Sonraki sayfa">›</button>
+          <button id="btnEdit" class="btn small primary">Bu sayfayı düzenle</button>
+          <button id="btnPng" class="btn small ghost">Bu sayfayı PNG indir</button>
+          <button id="btnRestore" class="btn small ghost" hidden></button>
+        </div>
+        <div id="thumbs" class="thumbs"></div>
+      </div>
+
+      <aside class="panel" aria-label="Tasarım ayarları">
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="kapak" aria-selected="true">Kapak</button>
+          <button role="tab" data-tab="haberler" aria-selected="false">Haberler</button>
+          <button role="tab" data-tab="gorunum" aria-selected="false">Görünüm</button>
+          <button role="tab" data-tab="filigran" aria-selected="false">Filigran</button>
+          <button role="tab" data-tab="paket" aria-selected="false">Paket</button>
+        </div>
+        <div class="panes">
+          <div class="pane" data-pane="kapak">
+            <h3>Hazır görünümler</h3>
+            <p class="hint">Tek dokunuşla renk, yazı tipi, kapak ve fotoğraf düzeni birlikte değişir.</p>
+            <div id="presetGrid" class="gallery presets"></div>
+            <h3>Kapak tasarımı</h3>
+            <div id="galleryGrid" class="gallery"></div>
+            <details class="more"><summary>Kapak yazıları ve ince ayarlar</summary>
+            <h3>Kapak yazıları</h3>
+            <label class="field">Başlık<textarea data-cover="title" rows="2" maxlength="160" placeholder="Boşsa haberden gelir"></textarea></label>
+            <label class="field">Alt yazı<input type="text" data-cover="subtitle" maxlength="120" placeholder="Boşsa tarih ve kaynak sayısı"></label>
+            <div class="pair">
+              <label class="field">Üst etiket<input type="text" data-cover="tag" maxlength="32" placeholder="Konsept adı"></label>
+              <label class="field">Büyük rakam<input type="text" data-cover="number" maxlength="10" placeholder="Otomatik"></label>
+            </div>
+            <label class="field">Rakam notu<input type="text" data-cover="numberCaption" maxlength="40" placeholder="Otomatik"></label>
+            <label class="field">Başlık boyutu<input type="range" data-setting="coverScale" min="60" max="130" step="5"></label>
+            <div class="field">Hizalama<div class="seg" data-setting="coverAlign"><button data-v="otomatik">Otomatik</button><button data-v="sol">Sola</button><button data-v="orta">Ortaya</button></div></div>
+            <div class="field">Yazı tipi<div class="seg" data-setting="coverFont"><button data-v="otomatik">Otomatik</button><button data-v="duz">Düz</button><button data-v="serif">Serif</button></div></div>
+            <label class="check"><input type="checkbox" data-setting="coverUpper"> Başlık büyük harf</label>
+            <div class="colors">
+              <label>Zemin<input type="color" data-setting="coverBg"></label>
+              <label>Yazı<input type="color" data-setting="coverInk"></label>
+              <label>Vurgu<input type="color" data-setting="coverAccent"></label>
+              <button id="btnColorReset" class="btn small ghost">Sıfırla</button>
+            </div>
+            <h3>Kapak fotoğrafı</h3>
+            <label class="check"><input type="checkbox" data-setting="coverPhoto"> Haber fotoğrafını kapakta kullan</label>
+            <div class="row">
+              <label class="btn small filebtn">Kendi fotoğrafımı seç<input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp"></label>
+              <button id="photoClear" class="btn small ghost" hidden>Kaldır</button>
+            </div>
+            <label class="field">Karartma<input type="range" data-setting="photoDim" min="0" max="85"></label>
+            <label class="field">Yakınlaştırma<input type="range" data-setting="photoZoom" min="100" max="250"></label>
+            <div class="pair">
+              <label class="field">Yatay<input type="range" data-setting="photoX" min="0" max="100"></label>
+              <label class="field">Dikey<input type="range" data-setting="photoY" min="0" max="100"></label>
+            </div>
+            </details>
+          </div>
+
+          <div class="pane" data-pane="haberler" hidden>
+            <h3>Haber fotoğrafları</h3>
+            <div class="seg" data-setting="photoLayout"><button data-v="ust">Üstte</button><button data-v="tam">Tam sayfa</button><button data-v="yok">Fotoğrafsız</button></div>
+            <p class="hint">Fotoğraflar haberin yayıncısından gelir ve altına kaynağı yazılır. Kullanmak istemediğinizi kaldırın ya da kendi görselinizi koyun.</p>
+            <div id="storyEdits"></div>
+          </div>
+
+          <div class="pane" data-pane="gorunum" hidden>
+            <h3>Sayfa zemini</h3>
+            <div id="surfaces" class="swatches" data-setting="surface"></div>
+            <h3>Vurgu rengi</h3>
+            <div id="accents" class="swatches" data-setting="accent"></div>
+            <div class="field">Yazı tipi<div class="seg" data-setting="font"><button data-v="otomatik">Otomatik</button><button data-v="duz">Düz</button><button data-v="serif">Serif</button></div></div>
+            <h3>İmza ve sayfa bilgileri</h3>
+            <label class="field">Üst imza<input type="text" data-setting="brand" maxlength="30" placeholder="Hesap ya da sayfa adınız; boşsa konu adı"></label>
+            <label class="field">Alt imza<input type="text" data-setting="signature" maxlength="28" placeholder="İsteğe bağlı"></label>
+            <label class="check"><input type="checkbox" data-setting="sourceLine"> Sayfalarda kaynak satırı</label>
+            <label class="check"><input type="checkbox" data-setting="pageNo"> Sayfa numarası</label>
+            <label class="check"><input type="checkbox" data-setting="progressBar"> Üstte ilerleme çizgisi</label>
+            <h3>Son sayfa</h3>
+            <label class="check"><input type="checkbox" data-setting="closingOn"> Kapanış sayfası ekle</label>
+            <label class="field">Başlık<input type="text" data-setting="closingTitle" maxlength="30" placeholder="İsteğe bağlı"></label>
+            <label class="field">Not<textarea data-setting="closing" rows="2" maxlength="160"></textarea></label>
+            <h3>Şablonlarım</h3>
+            <div class="row"><input type="text" id="tplName" maxlength="30" placeholder="Şablon adı"><button id="btnTpl" class="btn small">Görünümü kaydet</button></div>
+            <div id="tplList"></div>
+          </div>
+
+          <div class="pane" data-pane="filigran" hidden>
+            <div class="seg" data-setting="wmType"><button data-v="yok">Kapalı</button><button data-v="yazi">Açık</button></div>
+            <label class="field">Filigran yazısı<input type="text" data-setting="wmText" maxlength="40" placeholder="@hesabiniz"></label>
+            <label class="field">Konum<select data-setting="wmPos"></select></label>
+            <label class="field">Boyut<input type="range" data-setting="wmSize" min="16" max="140"></label>
+            <label class="field">Görünürlük<input type="range" data-setting="wmOpacity" min="3" max="100"></label>
+            <div class="colors"><label>Renk<input type="color" data-setting="wmColor"></label><button id="btnWmColor" class="btn small ghost">Temaya uy</button></div>
+            <label class="field">Hangi sayfalarda<select data-setting="wmScope"><option value="hepsi">Tüm sayfalar</option><option value="kapak">Yalnızca kapak</option><option value="ic">Kapak dışındakiler</option></select></label>
+          </div>
+
+          <div class="pane" data-pane="paket" hidden>
+            <div class="field">Boyut<div class="seg" data-setting="format"><button data-v="kare">Kare 1:1</button><button data-v="dikey">Dikey 4:5</button><button data-v="hikaye">Hikâye 9:16</button></div></div>
+            <p class="hint">Instagram gönderisi için kare ya da dikey, hikâye ve Reels kapağı için 9:16. Hikâyede üst ve alt kenarda uygulama düğmeleri için boşluk bırakılır.</p>
+            <div class="field">Paket türü<div class="seg" data-setting="mode"><button data-v="kisa">Kısa</button><button data-v="detayli">Detaylı</button><button data-v="bulten">Bülten</button></div></div>
+            <p class="hint">Kısa: her haber tek sayfa. Detaylı: haber metni sayfalara bölünür. Bülten: haber başına kısa özet.</p>
+            <div class="field">Birden çok haber<div class="seg" data-setting="grouping"><button data-v="tek">Tek paket</button><button data-v="ayri">Ayrı paketler</button></div></div>
+            <div class="field">Yazı yoğunluğu<div class="seg" data-setting="density"><button data-v="ferah">Ferah</button><button data-v="dengeli">Dengeli</button><button data-v="yogun">Yoğun</button></div></div>
+            <div class="field">Görsel kalitesi<div class="seg" data-setting="quality" data-number><button data-v="1">1080 px</button><button data-v="2">2160 px</button></div></div>
+          </div>
+        </div>
+        <div class="panelfoot"><button id="btnToEditor" class="btn">Düzenleyiciyi aç</button><button id="btnToExport" class="btn primary">İndirmeye geç</button></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 4. Düzenle -->
+  <section class="view" data-view="duzenle">
+    <div class="editor">
+      <aside class="desk" aria-label="Fotoğraf masası">
+        <div class="deskhead"><h2>Fotoğraf masası</h2>
+          <label class="btn small filebtn">Fotoğraf ekle<input type="file" id="deskFile" accept="image/png,image/jpeg,image/webp" multiple></label></div>
+        <p class="hint">Fotoğrafı sayfaya sürükleyin. Telefonda fotoğrafa dokunup <b>Bu sayfaya koy</b> düğmesine basın.</p>
+        <div id="deskList"></div>
+      </aside>
+      <div class="edmain">
+        <div class="edbar">
+          <button id="edUndo" class="btn small" title="Geri al (Ctrl+Z)">Geri al</button>
+          <button id="edRedo" class="btn small" title="Yinele (Ctrl+Y)">Yinele</button>
+          <span id="edInfo" class="edinfo"></span>
+          <button id="edPrev" class="btn small" aria-label="Önceki sayfa">‹</button>
+          <button id="edNext" class="btn small" aria-label="Sonraki sayfa">›</button>
+        </div>
+        <div class="edstage" id="edStage">
+          <div class="edcanvas" id="edCanvasWrap"><canvas id="edCanvas"></canvas><div id="edSel" class="edsel" hidden></div><div id="edHit" class="edhit" aria-label="Sayfa düzenleme alanı. Fotoğrafı sürükleyerek kaydırın, başlığa dokunarak seçin."></div></div>
+        </div>
+        <p class="hint center">Fotoğrafı sürükleyerek kaydırın, fare tekerleğiyle ya da iki parmakla yakınlaştırın. Başlığı yukarı aşağı sürükleyin.</p>
+        <div id="edStrip" class="edstrip" aria-label="Sayfalar; sürükleyerek sırayı değiştirin"></div>
+      </div>
+      <aside class="props" id="edProps" aria-label="Seçili öğenin ayarları"></aside>
+    </div>
+  </section>
+
+  <!-- 5. İndir -->
+  <section class="view" data-view="indir">
+    <div class="export">
+      <div class="pages">
+        <h1 id="exportTitle"></h1>
+        <p id="exportInfo" class="lede"></p>
+        <div id="pageGrid" class="pagegrid"></div>
+      </div>
+      <aside class="deliver">
+        <button id="btnZip" class="btn primary big">ZIP indir</button>
+        <p class="hint">Tüm sayfalar PNG olarak, paket PDF'i, kaynakça ve paylaşım metniyle.</p>
+        <button id="btnPdf" class="btn accent big">PDF indir</button>
+        <button id="btnShare" class="btn big" hidden>Telefonda paylaş</button>
+        <h3>Paylaşım metni</h3>
+        <textarea id="caption" rows="9" aria-label="Paylaşım metni"></textarea>
+        <button id="btnCopy" class="btn small">Metni kopyala</button>
+        <h3>Kaynakça</h3>
+        <div id="sourcesBody" class="bibs"></div>
+        <button id="btnSourcesTxt" class="btn small ghost">sources.txt indir</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<dialog id="zoom" class="zoom"><img id="zoomImg" alt="Sayfa önizlemesi"><div class="pager"><button class="btn small" data-step="-1">‹</button><span id="zoomInfo"></span><button class="btn small" data-step="1">›</button><button class="btn small" data-close>Kapat</button></div></dialog>
+<dialog id="archive" class="sheet"><header><h2>Paket arşivi</h2><button class="btn small" data-close>Kapat</button></header><div id="archiveBody" class="scroll"></div></dialog>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>

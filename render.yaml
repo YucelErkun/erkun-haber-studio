@@ -1,0 +1,17 @@
+# Render kurulumu (Blueprint). Render bu dosyayı okuyup Studio'yu kendisi kurar.
+services:
+  - type: web
+    name: erkun-haber-studio
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: "true"
+    startCommand: node server/index.js
+    healthCheckPath: /giris
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: "22"
+      - key: EHS_PASSWORD
+        sync: false
