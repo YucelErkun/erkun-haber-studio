@@ -38,7 +38,7 @@ export const COVERS = {
         rect(ctx, tx, PH - 18, tw, 56, t.accent);
         label(ctx, d.concept, tx + 24, PH - 4, { size: 28, weight: 800, color: on(t.accent), family: SANS, maxW: W - 48 });
         // Uzun biçimlerde başlık bloğu kalan alanda ortalanır.
-        const top = PH + 74 + Math.max(0, (FOOT - 40 - (PH + 74) - (h.height + 26 + sub.height)) / 2) * (tall() > 0 ? 1 : 0);
+        const top = PH + 74 + Math.max(0, (FOOT - 40 - (PH + 74) - (h.height + 26 + sub.height)) / 2);
         text(ctx, sub, at(a), title(ctx, h, at(a), top, t.ink, a) + 26, t.muted, a);
       };
     },
@@ -62,7 +62,7 @@ export const COVERS = {
         const names = [...new Set(ph.map(p => p.credit).filter(Boolean))].join(', ');
         if (names) credit(ctx, names, SIZE - 30, 40);
         rect(ctx, 0, PH + 10, SIZE, 10, t.accent);
-        const shift = tall() > 0 ? Math.max(0, (FOOT - 40 - (PH + 94) - (h.height + 24 + sub.height)) / 2) : 0;
+        const shift = Math.max(0, (FOOT - 40 - (PH + 94) - (h.height + 24 + sub.height)) / 2);
         kicker(ctx, t, d.concept, PH + 52 + shift, a);
         text(ctx, sub, at(a), title(ctx, h, at(a), PH + 94 + shift, t.ink, a) + 24, t.muted, a);
       };
