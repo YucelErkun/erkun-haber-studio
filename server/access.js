@@ -11,7 +11,6 @@ const path = require('path');
 const crypto = require('crypto');
 
 const FILE = path.join(process.env.EHS_DATA || path.join(__dirname, '..', 'data'), 'erisim.json');
-const DAYS = 90;
 let store;
 
 function load() {
@@ -22,7 +21,7 @@ function load() {
     const pick = n => Array.from(crypto.randomBytes(n), b => abc[b % abc.length]).join('');
     store.code = `${pick(4)}-${pick(4)}`;
   }
-  store.sessions = (store.sessions || []).filter(s => s.until > Date.now());
+  delete store.sessions;
   save();
   return store;
 }
@@ -51,23 +50,32 @@ function limited(ip) {
 }
 function failed(ip) { const t = tries.get(ip) || { n: 0, at: Date.now() }; t.n++; tries.set(ip, t); }
 
+/* Oturum çerezi imzalıdır; sunucuda saklanmaz. Böylece sunucu uyuyup yeniden başlasa da
+   cihaz yeniden parola istemez. Parola değişince tüm cihazların oturumu kapanır. */
+const DAYS = 365;
+const key = () => crypto.createHash('sha256').update('ehs-oturum:' + code()).digest();
+const sign = data => crypto.createHmac('sha256', key()).update(data).digest('base64url');
+
 function login(given, ip) {
   if (limited(ip)) return { error: 'Çok fazla deneme yapıldı. 10 dakika sonra yeniden deneyin.', status: 429 };
   const ok = process.env.EHS_PASSWORD ? same(String(given || ''), process.env.EHS_PASSWORD) : same(norm(given), norm(code()));
   if (!ok) { failed(ip); return { error: 'Giriş kodu doğru değil.', status: 401 }; }
   tries.delete(ip);
-  const token = crypto.randomBytes(24).toString('base64url');
-  load().sessions.push({ hash: crypto.createHash('sha256').update(token).digest('hex'), until: Date.now() + DAYS * 86400e3 });
-  store.sessions = store.sessions.slice(-50);
-  save();
-  return { token, maxAge: DAYS * 86400 };
+  const data = Date.now().toString(36) + '.' + crypto.randomBytes(9).toString('base64url');
+  return { token: `${data}.${sign(data)}`, maxAge: DAYS * 86400 };
 }
 
 function valid(cookieHeader) {
-  const m = /(?:^|;\s*)ehs=([A-Za-z0-9_-]+)/.exec(cookieHeader || '');
+  const m = /(?:^|;\s*)ehs=([A-Za-z0-9_.-]+)/.exec(cookieHeader || '');
   if (!m) return false;
-  const hash = crypto.createHash('sha256').update(m[1]).digest('hex');
-  return load().sessions.some(s => s.hash === hash && s.until > Date.now());
+  const parts = m[1].split('.');
+  if (parts.length !== 3) return false;
+  const data = parts[0] + '.' + parts[1];
+  const issued = parseInt(parts[0], 36);
+  if (!Number.isFinite(issued) || Date.now() - issued > DAYS * 86400e3) return false;
+  const expected = Buffer.from(sign(data));
+  const got = Buffer.from(parts[2]);
+  return expected.length === got.length && crypto.timingSafeEqual(expected, got);
 }
 
 module.exports = { code, login, valid };
