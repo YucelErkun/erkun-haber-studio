@@ -31,7 +31,6 @@ function storySlides(t, story, ctx) {
   const more = [...(first.overflow || []), ...rest];
   if (more.length) out.push(...page.details(t, story, more, density));
   if (pick.figures.length) out.push(page.figures(t, story, pick.figures));
-  if (mode === 'detayli' && story.coverage >= 3) out.push(page.perspectives(t, story));
   return out.map(s => ({ ...s, sources: story.sources, storyId: story.id }));
 }
 

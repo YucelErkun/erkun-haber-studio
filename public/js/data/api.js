@@ -15,6 +15,7 @@ async function call(path, body) {
 
 export const getConcepts = () => call('/api/concepts');
 export const phone = () => call('/api/telefon');
+export const deviceLink = () => call('/api/baglanti');
 export const scan = options => call('/api/scan', options);
 export const articles = ids => call('/api/articles', { ids });
 

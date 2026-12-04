@@ -270,6 +270,9 @@ details.more > summary { cursor: pointer; padding: 14px 0 4px; font-weight: 700;
 .imgopts .field { margin: 10px 0; }
 .imgopts output { color: var(--ink); font-weight: 700; margin-left: 6px; }
 
+.devicelink { display: flex; gap: 14px; align-items: center; justify-content: space-between; padding: 14px 20px; border-top: 1px solid var(--line); }
+.devicelink p { margin: 4px 0 0; }
+
 @media (max-width: 1180px) {
   .status { display: none; }
   .konu { grid-template-columns: 1fr; gap: 30px; padding: 30px; }

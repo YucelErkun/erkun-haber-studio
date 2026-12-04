@@ -78,4 +78,13 @@ function valid(cookieHeader) {
   return expected.length === got.length && crypto.timingSafeEqual(expected, got);
 }
 
-module.exports = { code, login, valid };
+/* Şifresiz giriş bağlantısı: içeride olan kullanıcı oluşturur, başka cihazda bir kez açılınca oturum kurulur.
+   Parola değişirse eski bağlantılar da geçersiz olur. */
+const linkKey = () => sign('baglanti').slice(0, 32);
+const linkValid = k => typeof k === 'string' && k.length === 32 && crypto.timingSafeEqual(Buffer.from(k), Buffer.from(linkKey()));
+function session() {
+  const data = Date.now().toString(36) + '.' + crypto.randomBytes(9).toString('base64url');
+  return { token: `${data}.${sign(data)}`, maxAge: DAYS * 86400 };
+}
+
+module.exports = { code, login, valid, linkKey, linkValid, session };

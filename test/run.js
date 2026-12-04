@@ -109,3 +109,27 @@ test('telefon/internet erişimi giriş kodu ister', async () => {
     assert.equal((await req('/api/telefon', { cookie })).status, 403);
   } finally { child.kill(); fs.rmSync(data, { recursive: true, force: true }); }
 });
+
+test('şifresiz giriş bağlantısı oturum açar', async () => {
+  const { spawn } = require('child_process');
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'ehs-l-'));
+  const port = 4800 + Math.floor(Math.random() * 100);
+  const child = spawn(process.execPath, [path.join(__dirname, '..', 'server', 'index.js')], { env: { ...process.env, PORT: String(port), EHS_DATA: data, EHS_PASSWORD: 'Parola-xyz-123' }, stdio: 'ignore' });
+  try {
+    await new Promise(r => setTimeout(r, 700));
+    const http = require('http');
+    const req = (p, host = 'x.onrender.com', cookie) => new Promise((ok, no) => {
+      const r = http.request({ port, path: p, headers: { host, ...(host.startsWith('localhost') ? {} : { 'x-forwarded-for': '9.9.9.9' }), ...(cookie ? { cookie } : {}) } }, res => { let d = ''; res.on('data', c => { d += c; }); res.on('end', () => ok({ status: res.statusCode, headers: res.headers, body: d })); });
+      r.on('error', no); r.end();
+    });
+    assert.equal((await req('/api/baglanti')).status, 401);
+    const { url } = JSON.parse((await req('/api/baglanti', `localhost:${port}`)).body);
+    const key = url.split('/giris/')[1];
+    assert.equal(key.length, 32);
+    assert.equal((await req('/giris/' + 'a'.repeat(32))).headers.location, '/giris');
+    const ok = await req('/giris/' + key);
+    assert.equal(ok.headers.location, '/');
+    const cookie = ok.headers['set-cookie'][0].split(';')[0];
+    assert.equal((await req('/api/concepts', 'x.onrender.com', cookie)).status, 200);
+  } finally { child.kill(); fs.rmSync(data, { recursive: true, force: true }); }
+});

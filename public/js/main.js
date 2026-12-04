@@ -414,6 +414,13 @@ function bind() {
   };
   $('btnSourcesTxt').onclick = () => download(new Blob([sourcesText(state.packages)], { type: 'text/plain;charset=utf-8' }), 'sources.txt');
   $('btnArchive').onclick = showArchive;
+  $('btnLink').onclick = async () => {
+    try {
+      const { url } = await api.deviceLink();
+      try { await navigator.clipboard.writeText(url); toast('Giriş bağlantısı kopyalandı. Telefonunuza gönderip bir kez açın.'); }
+      catch { prompt('Giriş bağlantısı (kopyalayın):', url); }
+    } catch (err) { toast(err.message, 'error'); }
+  };
   $('btnShare').onclick = () => task('Sayfalar paylaşıma hazırlanıyor', share);
   $('btnFilters').onclick = () => { const open = $('filters').classList.toggle('open'); $('btnFilters').setAttribute('aria-expanded', open); };
   try { $('fWatch').value = localStorage.getItem('ehs.takip') || ''; } catch { /* saklama kapalı */ }

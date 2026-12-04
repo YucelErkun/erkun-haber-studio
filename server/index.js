@@ -63,6 +63,10 @@ function lanAddresses() {
 const PUBLIC_PATHS = /^\/(giris(\.html)?|js\/giris\.js|css\/giris\.css|vendor\/fonts\/[\w.-]+|manifest\.webmanifest|icons\/[\w.-]+\.png)$/;
 
 async function api(req, res, route) {
+  if (req.method === 'GET' && route === '/api/baglanti') {
+    const proto = req.headers['x-forwarded-proto'] || 'http';
+    return json(res, 200, { url: `${proto}://${req.headers.host}/giris/${access.linkKey()}` });
+  }
   if (req.method === 'GET' && route === '/api/telefon') {
     if (!isLocal(req)) return json(res, 403, { error: 'Yalnızca bu bilgisayardan görülebilir' });
     const lan = HOST === '0.0.0.0' || HOST === '::';
@@ -103,6 +107,15 @@ const server = http.createServer(async (req, res) => {
     const route = new URL(req.url, 'http://x').pathname;
     res.setHeader('x-frame-options', 'DENY');
     res.setHeader('referrer-policy', 'no-referrer');
+    // Şifresiz giriş bağlantısı: /giris/<anahtar>
+    const linkMatch = /^\/giris\/([A-Za-z0-9_-]{32})$/.exec(route);
+    if (linkMatch) {
+      if (!access.linkValid(linkMatch[1])) { res.writeHead(302, { location: '/giris' }); return res.end(); }
+      const s = access.session();
+      const secure = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
+      res.writeHead(302, { location: '/', 'set-cookie': `ehs=${s.token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${s.maxAge}${secure}`, 'cache-control': 'no-store' });
+      return res.end();
+    }
     if (!isLocal(req) && !access.valid(req.headers.cookie)) {
       if (req.method === 'POST' && route === '/api/giris') {
         if (!/^application\/json/.test(req.headers['content-type'] || '')) return json(res, 415, { error: 'Geçersiz istek' });
