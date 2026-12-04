@@ -12,7 +12,7 @@ import { esc } from './news.js';
 export const DEFAULTS = {
   mode: 'detayli', grouping: 'tek', density: 'dengeli', quality: 1,
   surface: 'gece', accent: 'konsept', font: 'otomatik', brand: '', signature: '',
-  sourceLine: true, pageNo: true, progressBar: true,
+  sourceLine: true, pageNo: true, progressBar: true, countBiblio: false, imageFormat: 'png', imageQuality: 92,
   cover: 'otomatik', coverScale: 100, coverAlign: 'otomatik', coverFont: 'otomatik', coverUpper: false,
   coverBg: '', coverInk: '', coverAccent: '', coverPhoto: true, photoDim: 35, photoZoom: 100, photoX: 50, photoY: 40, photoBright: 100, photoGray: false,
   format: 'kare',
@@ -43,7 +43,7 @@ export const PRESETS = [
   { name: 'Bordo editoryal', look: { surface: 'bordo', accent: 'kirmizi', font: 'serif', cover: 'editoryal' } },
 ];
 
-const LOOK = Object.keys(DEFAULTS).filter(k => !['mode', 'grouping', 'density', 'quality', 'format'].includes(k) && !k.startsWith('photo') || k === 'photoLayout');
+const LOOK = Object.keys(DEFAULTS).filter(k => !['mode', 'grouping', 'density', 'quality', 'format', 'imageFormat', 'imageQuality'].includes(k) && !k.startsWith('photo') || k === 'photoLayout');
 
 export function createDesign({ settings, state, toast, refresh, context, photoOf }) {
   const $ = id => document.getElementById(id);

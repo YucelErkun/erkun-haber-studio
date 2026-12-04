@@ -7,7 +7,7 @@ import { loadImage, proxied } from './data/images.js';
 import { compose, loadFonts, toCanvas } from './slides/compose.js';
 import { themeFor } from './slides/themes.js';
 import { CANVAS_H } from './slides/draw.js';
-import { exportPng, exportPdf, exportZip, sourcesText, captionText, download } from './export/export.js';
+import { exportPng, exportPdf, exportZip, exportImages, sourcesText, captionText, download } from './export/export.js';
 import { renderNews, visible, watchWords, esc, safeUrl, ago } from './ui/news.js';
 import { createPreview } from './ui/preview.js';
 import { createEditor } from './ui/editor.js';
@@ -55,7 +55,12 @@ function buttons() {
   $('btnAuto').disabled = state.busy;
   $('btnRescan').disabled = state.busy || !state.concept;
   $('btnGenerate').disabled = state.busy || !state.selection.size;
-  ['btnPdf', 'btnZip', 'btnPng', 'btnToExport'].forEach(id => { $(id).disabled = state.busy || !made; });
+  const fmt = { png: 'PNG', jpg: 'JPG', webp: 'WEBP' }[settings.imageFormat] || 'PNG';
+  $('btnImages').textContent = `Görselleri indir (${fmt})`;
+  $('btnPng').textContent = `Bu sayfayı ${fmt} indir`;
+  $('qualityWrap').hidden = settings.imageFormat === 'png' || !settings.imageFormat;
+  $('qualityOut').textContent = `${settings.imageQuality}%`;
+  ['btnPdf', 'btnZip', 'btnPng', 'btnImages', 'btnToExport'].forEach(id => { $(id).disabled = state.busy || !made; });
   const allowed = { konu: true, haber: !!state.concept, tasarim: made, duzenle: made, indir: made };
   const order = ['konu', 'haber', 'tasarim', 'duzenle', 'indir'];
   $$('.steps button').forEach(b => {
@@ -396,6 +401,12 @@ function bind() {
   $('btnEdit').onclick = () => go('duzenle');
   $('btnPng').onclick = () => task('Görsel hazırlanıyor', async () => { await exportPng(preview.current(), preview.index(), settings); status('PNG indirildi.'); });
   $('btnPdf').onclick = () => task('PDF hazırlanıyor', async () => { await exportPdf(state.packages, settings, progress); status('PDF indirildi.'); });
+  $('btnImages').onclick = () => task('Görseller hazırlanıyor', async () => {
+    await exportImages(state.packages, settings, progress);
+    status('Görseller indirildi.');
+    toast('Tarayıcı birden çok dosya indirmek için izin isterse "İzin ver" seçin.');
+  });
+  $('btnImgOpts').onclick = () => { const open = $('imgOpts').hidden; $('imgOpts').hidden = !open; $('btnImgOpts').setAttribute('aria-expanded', open); };
   $('btnZip').onclick = () => task('ZIP hazırlanıyor', async () => { await exportZip(state.packages, settings, progress); status('ZIP indirildi.'); });
   $('btnCopy').onclick = async () => {
     try { await navigator.clipboard.writeText($('caption').value); toast('Paylaşım metni kopyalandı.'); }

@@ -187,7 +187,7 @@ export function frame(ctx, t, meta) {
   const { index, total } = meta;
   const gap = total > 40 ? 2 : 6;
   const seg = (SIZE - gap * (total - 1)) / total;
-  if (meta.progress) for (let i = 0; i < total; i++) rect(ctx, i * (seg + gap), 0, seg, 10, i === index ? t.accent : i < index ? t.second : t.rule);
+  if (meta.progress && !meta.uncounted) for (let i = 0; i < total; i++) rect(ctx, i * (seg + gap), 0, seg, 10, i === index ? t.accent : i < index ? t.second : t.rule);
 
   if (!meta.bare) {
     const lead = meta.brand || meta.concept;
@@ -196,7 +196,7 @@ export function frame(ctx, t, meta) {
     label(ctx, meta.brand ? meta.concept : meta.shortDate, SIZE - M, 62, { size: 23, weight: 500, color: t.muted, family: '"EHS Sans"', align: 'right', maxW: 340 });
   }
   rect(ctx, M, FOOT, W, 2, t.rule);
-  const pw = meta.pageNo ? label(ctx, `${index + 1} / ${total}`, SIZE - M, FOOT + 24, { size: 22, weight: 700, color: t.ink, family: '"EHS Sans"', align: 'right' }) : 0;
+  const pw = meta.pageNo && !meta.uncounted ? label(ctx, `${index + 1} / ${total}`, SIZE - M, FOOT + 24, { size: 22, weight: 700, color: t.ink, family: '"EHS Sans"', align: 'right' }) : 0;
   const left = meta.sourceLine || meta.date;
   let room = W - pw - 40;
   if (meta.signature) room -= label(ctx, meta.signature, SIZE - M - pw - (pw ? 30 : 0), FOOT + 24, { size: 22, weight: 600, color: t.muted, family: '"EHS Sans"', align: 'right', maxW: 260 }) + 30;

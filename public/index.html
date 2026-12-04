@@ -107,7 +107,7 @@
           <span id="pageInfo"></span>
           <button id="btnNext" class="btn small" aria-label="Sonraki sayfa">›</button>
           <button id="btnEdit" class="btn small primary">Bu sayfayı düzenle</button>
-          <button id="btnPng" class="btn small ghost">Bu sayfayı PNG indir</button>
+          <button id="btnPng" class="btn small ghost">Bu sayfayı indir</button>
           <button id="btnRestore" class="btn small ghost" hidden></button>
         </div>
         <div id="thumbs" class="thumbs"></div>
@@ -180,6 +180,7 @@
             <label class="field">Alt imza<input type="text" data-setting="signature" maxlength="28" placeholder="İsteğe bağlı"></label>
             <label class="check"><input type="checkbox" data-setting="sourceLine"> Sayfalarda kaynak satırı</label>
             <label class="check"><input type="checkbox" data-setting="pageNo"> Sayfa numarası</label>
+            <label class="check"><input type="checkbox" data-setting="countBiblio"> Kaynakça sayfalarını numaraya dahil et</label>
             <label class="check"><input type="checkbox" data-setting="progressBar"> Üstte ilerleme çizgisi</label>
             <h3>Son sayfa</h3>
             <label class="check"><input type="checkbox" data-setting="closingOn"> Kapanış sayfası ekle</label>
@@ -251,8 +252,18 @@
         <div id="pageGrid" class="pagegrid"></div>
       </div>
       <aside class="deliver">
-        <button id="btnZip" class="btn primary big">ZIP indir</button>
-        <p class="hint">Tüm sayfalar PNG olarak, paket PDF'i, kaynakça ve paylaşım metniyle.</p>
+        <div class="split">
+          <button id="btnImages" class="btn primary big">Görselleri indir</button>
+          <button id="btnImgOpts" class="btn primary icon" aria-label="Görsel biçimi ayarları" aria-expanded="false" aria-controls="imgOpts"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+        </div>
+        <div id="imgOpts" class="imgopts" hidden>
+          <div class="field">Görsel biçimi<div class="seg" data-setting="imageFormat"><button data-v="png">PNG</button><button data-v="jpg">JPG</button><button data-v="webp">WEBP</button></div></div>
+          <label class="field" id="qualityWrap">Kalite <output id="qualityOut"></output><input type="range" data-setting="imageQuality" min="60" max="100" step="2"></label>
+          <p class="hint">PNG en net sonucu verir. JPG ve WEBP dosyaları çok daha küçüktür; paylaşım için yeterlidir. Seçim ZIP ve tek sayfa indirmede de kullanılır.</p>
+        </div>
+        <p class="hint" id="imgHint">Her sayfa ayrı görsel olarak iner.</p>
+        <button id="btnZip" class="btn big">ZIP indir</button>
+        <p class="hint">Görseller, paket PDF'i, kaynakça ve paylaşım metni tek dosyada.</p>
         <button id="btnPdf" class="btn accent big">PDF indir</button>
         <button id="btnShare" class="btn big" hidden>Telefonda paylaş</button>
         <h3>Paylaşım metni</h3>

@@ -141,8 +141,13 @@ function build(stories, info) {
     slides = [slides[0], ...rest.sort((a, b) => a.k - b.k).map(x => x.s)];
   }
 
-  slides.forEach((slide, index) => {
-    const meta = metaFor(settings, conceptName, newsDate, index, slides.length);
+  // Kaynakça sayfaları varsayılan olarak numaraya ve ilerleme çizgisine katılmaz (ör. 7/7).
+  const counted = s => settings.countBiblio || s.kind !== 'kaynakca';
+  const total = slides.filter(counted).length;
+  let n = 0;
+  slides.forEach(slide => {
+    const meta = metaFor(settings, conceptName, newsDate, counted(slide) ? n++ : n - 1, total);
+    meta.uncounted = !counted(slide);
     meta.sourceLine = settings.sourceLine && slide.sources ? page.sourceLine(slide.sources) : '';
     wire(slide, t, meta, settings, images.logo, slideEdits);
   });

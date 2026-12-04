@@ -13,7 +13,14 @@ export function slug(str, max = 60) {
 }
 
 const NAMES = { kapak: 'kapak', icindekiler: 'bu-pakette', ozet: 'ozet', haber: 'haber', detay: 'detay', rakamlar: 'rakamlar', basliklar: 'basliklar', kaynakca: 'kaynakca', kapanis: 'kapanis' };
-export const fileName = (slide, i) => `${String(i + 1).padStart(2, '0')}-${NAMES[slide.kind] || 'sayfa'}.png`;
+/* Görsel biçimi: png (varsayılan), jpg ya da webp */
+const FORMATS = { png: { type: 'image/png', ext: 'png' }, jpg: { type: 'image/jpeg', ext: 'jpg' }, webp: { type: 'image/webp', ext: 'webp' } };
+const imageType = settings => FORMATS[settings?.imageFormat] || FORMATS.png;
+const imageBlob = (canvas, settings) => {
+  const f = imageType(settings);
+  return blobOf(canvas, f.type, f.type === 'image/png' ? undefined : (Number(settings.imageQuality) || 92) / 100);
+};
+export const fileName = (slide, i, settings) => `${String(i + 1).padStart(2, '0')}-${NAMES[slide.kind] || 'sayfa'}.${imageType(settings).ext}`;
 
 const stamp = t => new Date(t).toLocaleString('tr-TR', { dateStyle: 'long', timeStyle: 'short' });
 
@@ -98,7 +105,22 @@ function addPage(pdf, canvas, i) {
 }
 
 export async function exportPng(pkg, i, settings) {
-  download(await blobOf(toCanvas(pkg.slides[i], settings.quality), 'image/png'), `${slug(pkg.title)}-${fileName(pkg.slides[i], i)}`);
+  download(await imageBlob(toCanvas(pkg.slides[i], settings.quality), settings), `${slug(pkg.title)}-${fileName(pkg.slides[i], i, settings)}`);
+}
+
+/* Tüm sayfaları ayrı görsel dosyaları olarak indirir */
+export async function exportImages(packages, settings, progress) {
+  const total = packages.reduce((n, p) => n + p.slides.length, 0);
+  let done = 0;
+  for (const [pi, p] of packages.entries()) {
+    const prefix = packages.length > 1 ? `${pi + 1}-` : '';
+    for (let i = 0; i < p.slides.length; i++) {
+      download(await imageBlob(toCanvas(p.slides[i], settings.quality), settings), `${slug(p.title, 40)}-${prefix}${fileName(p.slides[i], i, settings)}`);
+      progress(++done / total);
+      // Tarayıcı art arda indirmeleri engellemesin diye kısa ara verilir.
+      await new Promise(r => setTimeout(r, 350));
+    }
+  }
 }
 
 export async function exportPdf(packages, settings, progress) {
@@ -132,8 +154,8 @@ export async function buildZip(packages, settings, progress = () => {}) {
     const files = [];
     for (let i = 0; i < p.slides.length; i++) {
       const canvas = toCanvas(p.slides[i], settings.quality);
-      files.push(fileName(p.slides[i], i));
-      dir.file(files[i], await blobOf(canvas, 'image/png'));
+      files.push(fileName(p.slides[i], i, settings));
+      dir.file(files[i], await imageBlob(canvas, settings));
       addPage(pdf, canvas, i);
       progress((++done / total) * 0.85, `Sayfa ${done} / ${total}`);
       await breathe();

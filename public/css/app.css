@@ -262,6 +262,14 @@ details.more > summary { cursor: pointer; padding: 14px 0 4px; font-weight: 700;
 .edthumb[draggable="true"] { cursor: grab; }
 .panelfoot { grid-template-columns: 1fr 1.4fr; gap: 8px; }
 
+.split { display: flex; gap: 2px; }
+.split .big { flex: 1; border-radius: 8px 0 0 8px; }
+.split .icon { border-radius: 0 8px 8px 0; padding: 0 14px; display: grid; place-items: center; }
+.split .icon[aria-expanded="true"] { filter: brightness(1.2); }
+.imgopts { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; }
+.imgopts .field { margin: 10px 0; }
+.imgopts output { color: var(--ink); font-weight: 700; margin-left: 6px; }
+
 @media (max-width: 1180px) {
   .status { display: none; }
   .konu { grid-template-columns: 1fr; gap: 30px; padding: 30px; }
