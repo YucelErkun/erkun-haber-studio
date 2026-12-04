@@ -1,7 +1,7 @@
 /* Seçilen haberler → paket(ler) → kare slaytlar. Slaytlarda uygulamanın adı geçmez. */
 
 import { themeFor } from './themes.js';
-import { select, words } from './content.js';
+import { select, words, pickNumber, pickQuote } from './content.js';
 import * as page from './pages.js';
 import { cover, autoNumber } from './covers.js';
 import { watermark } from './watermark.js';
@@ -28,9 +28,14 @@ function storySlides(t, story, ctx) {
   // Fotoğraflı sayfaya sığmayan cümleler detaya geçer; çok azsa yazılı düzen kullanılır.
   if (first.overflow?.length && words([...first.overflow, ...rest].join(' ')) < 30) first = page.summary(t, story, lead, { kind: single ? 'ozet' : 'haber', tag });
   out.push(first);
+  const extras = mode === 'detayli' && ctx.extras;
+  const num = extras ? pickNumber(story) : null;
+  if (num) out.push(page.numberCard(t, story, num));
   const more = [...(first.overflow || []), ...rest];
   if (more.length) out.push(...page.details(t, story, more, density));
-  if (pick.figures.length) out.push(page.figures(t, story, pick.figures));
+  const quote = extras ? pickQuote(story) : null;
+  if (quote) out.push(page.quoteCard(t, story, quote));
+  if (pick.figures.length && !num) out.push(page.figures(t, story, pick.figures));
   return out.map(s => ({ ...s, sources: story.sources, storyId: story.id }));
 }
 
@@ -58,7 +63,8 @@ export function coverData(t, stories, info) {
   return {
     conceptName, date, packageTitle: shownTitle, ownPhoto: !!images.photo,
     data: {
-      title: shownTitle, subtitle: coverText.subtitle?.trim() || subtitle, concept: coverText.tag?.trim() || conceptName,
+      title: shownTitle, subtitle: coverText.subtitle?.trim() || subtitle,
+      concept: coverText.tag?.trim() || (single && stories[0].breaking ? 'Son dakika' : conceptName),
       line: t.line || '', date, brand: settings.brand.trim(), number,
       city: concept.group === 'sehir' ? concept.label : null,
       entries: single ? [] : stories.map(s => s.title),
@@ -89,6 +95,7 @@ export function wire(slide, t, meta, settings, logo, edits = {}) {
     slide.regions = [];
     ctx.__regions = slide.regions;
     ctx.__edit = edits[slide.key] || {};
+    ctx.__hl = settings.highlight ? theme.accent : null;
     frame(ctx, theme, { ...meta, bare: slide.bare, backdrop: slide.backdrop });
     ctx.textBaseline = 'top';
     ctx.save();
@@ -96,6 +103,7 @@ export function wire(slide, t, meta, settings, logo, edits = {}) {
     ctx.restore();
     ctx.__regions = null;
     ctx.__edit = null;
+    ctx.__hl = null;
     watermark(ctx, settings, logo, theme, slide.kind === 'kapak');
     ctx.restore();
   };
@@ -122,7 +130,7 @@ function build(stories, info) {
   if (stories.length >= 3) slides.push(...page.contents(t, stories));
   for (const story of stories) {
     const photo = settings.photoLayout !== 'yok' && !skipPhoto ? images.stories?.get(story.id) : null;
-    slides.push(...storySlides(t, story, { mode: settings.mode, density: settings.density, conceptId: concept.id, single, photo, layout: settings.photoLayout }));
+    slides.push(...storySlides(t, story, { mode: settings.mode, density: settings.density, conceptId: concept.id, single, photo, layout: settings.photoLayout, extras: settings.extras }));
   }
   slides.push(...page.bibliography(t, stories));
   if (settings.closingOn) slides.push(page.closing(t, { title: settings.closingTitle.trim(), message: settings.closing.trim(), concept: conceptName, date }));
@@ -147,6 +155,7 @@ function build(stories, info) {
   slides.forEach(slide => {
     const meta = metaFor(settings, conceptName, newsDate, counted(slide) ? n++ : n - 1, total);
     meta.uncounted = !counted(slide);
+    meta.swipe = settings.swipeHint && slide.kind === 'kapak' && slides.length > 1;
     meta.sourceLine = settings.sourceLine && slide.sources ? page.sourceLine(slide.sources) : '';
     wire(slide, t, meta, settings, images.logo, slideEdits);
   });

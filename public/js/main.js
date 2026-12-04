@@ -285,7 +285,7 @@ function renderExport() {
   const stories = pkgs.flatMap(p => p.stories);
   $('sourcesBody').innerHTML = stories.map(s => `<div class="bib"><b>${esc(s.title)}</b>${s.sources.map(x => `<a href="${safeUrl(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}: ${esc(x.title)}</a>`).join('')}${s.photoCredit ? `<span class="hint">Fotoğraf: ${esc(s.photoCredit)}</span>` : ''}</div>`).join('');
 }
-const KINDS = { kapak: 'Kapak', icindekiler: 'Bu pakette', ozet: 'Özet', haber: 'Haber', detay: 'Detay', rakamlar: 'Rakamlar', basliklar: 'Başlıklar', kaynakca: 'Kaynakça', kapanis: 'Kapanış' };
+const KINDS = { rakam: 'Rakam', alinti: 'Alıntı', kapak: 'Kapak', icindekiler: 'Kısaca', ozet: 'Özet', haber: 'Haber', detay: 'Detay', rakamlar: 'Rakamlar', basliklar: 'Başlıklar', kaynakca: 'Kaynakça', kapanis: 'Kapanış' };
 const label = s => KINDS[s.kind] || 'Sayfa';
 
 /* ---------------- Telefonda paylaşım ---------------- */

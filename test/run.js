@@ -52,7 +52,7 @@ test('konsept filtresi', async () => {
 test('tam metin menü ve çağrı satırları olmadan çıkarılır', async () => {
   const r = await collect.scan({ concept: 'ankara' });
   const [a] = await collect.details([r.items[0].id]);
-  assert.equal(a.paragraphs.length, 9);
+  assert.equal(a.paragraphs.length, 10);
   assert.ok(!a.paragraphs.join(' ').match(/Menü|abone/));
 });
 

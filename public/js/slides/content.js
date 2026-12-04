@@ -70,7 +70,8 @@ export function select(story, mode, conceptId) {
   if (mode === 'kisa') return { lead, rest: [], figures: [], total };
 
   const share = conceptId === 'ozel-dosya' || conceptId === 'analiz' ? 0.75 : 0.65;
-  const budget = mode === 'bulten' ? 90 : Math.min(conceptId === 'ozel-dosya' ? 700 : 460, Math.max(130, Math.round(total * share)));
+  // Instagram'da hızlı okunsun diye detay metni kısa tutulur (en çok iki-üç sayfa).
+  const budget = mode === 'bulten' ? 90 : Math.min(conceptId === 'ozel-dosya' ? 420 : 240, Math.max(110, Math.round(total * share)));
   const titleStems = stems(story.title);
   const pool = all.map((s, i) => ({ s, i, v: score(s, i, titleStems) })).slice(lead.length).sort((a, b) => b.v - a.v);
   const chosen = [];
@@ -92,4 +93,35 @@ export function select(story, mode, conceptId) {
     }
   }
   return { lead, rest, figures, total };
+}
+
+/* ---------------- Dikkat çeken öğeler (kural tabanlı) ---------------- */
+
+const UNITS = 'milyar|milyon|bin|kişi|yolcu|istasyon|kilometre|km|metre|ton|lira|TL|dolar|avro|euro|gün|yıl|ay|saat|dakika|araç|konut|öğrenci|hane|vaka|derece|puan|gol|adet|katı';
+const NUM = new RegExp(`(%\\s?\\d+(?:[.,]\\d+)?|yüzde\\s\\d+(?:[.,]\\d+)?|\\d+(?:[.,]\\d+)*\\s(?:${UNITS})(?:\\s(?:lira|dolar|avro|euro|TL|kişi|yolcu))?)`, 'i');
+
+/* Haberdeki en çarpıcı sayı: birimli sayı ya da yüzde (yıllar ve tarihler sayılmaz) */
+export function pickNumber(story) {
+  for (const s of material(story).slice(0, 14)) {
+    if (words(s) > 45) continue;
+    const m = NUM.exec(s);
+    if (!m) continue;
+    let value = m[1].replace(/^yüzde\s/i, '%').replace(/\s+/g, ' ').trim();
+    if (/^\d{4}\s(gün|yıl|ay)$/i.test(value)) continue;
+    return { value, sentence: s };
+  }
+  return null;
+}
+
+/* Tırnak içindeki söz ve (varsa) söyleyen */
+export function pickQuote(story) {
+  for (const s of material(story).slice(0, 20)) {
+    const m = /[“"]([^”"]{30,190})[”"]/.exec(s);
+    if (!m) continue;
+    const before = s.slice(0, m.index).replace(/[,:\s]+$/, '').trim();
+    const w = before.split(/\s+/).filter(Boolean);
+    const speaker = w.length >= 1 && w.length <= 6 && /^\p{Lu}/u.test(before) ? before.replace(/\s(ise|de|da)$/i, '') : '';
+    return { text: m[1].trim(), speaker };
+  }
+  return null;
 }

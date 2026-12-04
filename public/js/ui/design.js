@@ -10,9 +10,9 @@ import { readImage, proxied } from '../data/images.js';
 import { esc } from './news.js';
 
 export const DEFAULTS = {
-  mode: 'detayli', grouping: 'tek', density: 'dengeli', quality: 1,
+  mode: 'detayli', grouping: 'tek', density: 'ferah', quality: 1,
   surface: 'gece', accent: 'konsept', font: 'otomatik', brand: '', signature: '',
-  sourceLine: true, pageNo: true, progressBar: true, countBiblio: false, imageFormat: 'png', imageQuality: 92,
+  sourceLine: true, pageNo: true, progressBar: true, countBiblio: false, highlight: true, swipeHint: true, extras: true, imageFormat: 'png', imageQuality: 92,
   cover: 'otomatik', coverScale: 100, coverAlign: 'otomatik', coverFont: 'otomatik', coverUpper: false,
   coverBg: '', coverInk: '', coverAccent: '', coverPhoto: true, photoDim: 35, photoZoom: 100, photoX: 50, photoY: 40, photoBright: 100, photoGray: false,
   format: 'kare',

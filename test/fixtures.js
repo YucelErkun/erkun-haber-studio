@@ -23,6 +23,7 @@ const paragraphs = [
   'Yetkililer, çalışmalar sırasında trafiğin olumsuz etkilenmemesi için alternatif güzergâhların belirlendiğini bildirdi. Yol kapatmaları en az on gün önceden duyurulacak.',
   'Ulaşım planlamacıları, hattın yalnızca yolculuk süresini kısaltmayacağını, aynı zamanda ana arterlerdeki araç yoğunluğunu yüzde 12 oranında azaltabileceğini ifade ediyor.',
   'Projenin finansmanının bir bölümü uzun vadeli dış kredi ile karşılanacak. Toplam yatırım tutarının 9 milyar lirayı aşması bekleniyor.',
+  'Büyükşehir Belediye Başkanı, "Bu hat başkentin doğusu ile batısını yarım saatte birbirine bağlayacak" dedi.',
   'Mahalle sakinleri ise istasyon çıkışlarının otobüs duraklarıyla birlikte planlanmasını ve erişilebilirlik düzenlemelerinin baştan yapılmasını talep ediyor.',
   'Hattın ilk bölümünün iki yıl içinde hizmete girmesi, tamamının ise 2030 yılında açılması öngörülüyor. İlerleme raporları her üç ayda bir kamuoyuyla paylaşılacak.',
 ];

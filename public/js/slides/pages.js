@@ -20,7 +20,7 @@ export function contents(t, stories) {
     const rows = [];
     let used = 0;
     while (i < stories.length) {
-      const b = fit(stories[i].title, { weight: 600, family: t.body, max: 33, min: 33, width: W - 190, lines: 3, lh: 1.28 });
+      const b = fit(stories[i].title, { weight: 600, family: t.body, max: 36, min: 34, width: W - 90, lines: 3, lh: 1.26 });
       const h = Math.max(b.height, 44) + 42;
       if (rows.length && used + h > FOOT - 342) break;
       rows.push({ b, h, story: stories[i] });
@@ -30,16 +30,17 @@ export function contents(t, stories) {
     pages.push(rows);
   }
   return pages.map((rows, p) => ({
-    kind: 'icindekiler', title: 'Bu pakette',
+    kind: 'icindekiler', title: 'Kısaca',
     paint(ctx) {
-      label(ctx, 'Bu pakette', M, 150, { size: 62, weight: t.weight, color: t.ink, family: t.head });
+      label(ctx, 'Kısaca', M, 150, { size: 66, weight: t.weight, color: t.ink, family: t.head });
       label(ctx, `${stories.length} haber${pages.length > 1 ? `, bölüm ${p + 1}/${pages.length}` : ''}`, SIZE - M, 178, { size: 26, weight: 500, color: t.muted, family: SANS, align: 'right' });
       let y = 260;
       rect(ctx, M, y, W, 4, t.ink);
       y += 24;
       for (const r of rows) {
-        text(ctx, r.b, M, y, t.soft);
-        ticks(ctx, t, Math.min(r.story.coverage, 8), SIZE - M - 134, y + 6);
+        const no = stories.indexOf(r.story) + 1;
+        label(ctx, String(no).padStart(2, '0'), M, y - 2, { size: 38, weight: 900, color: no % 2 ? t.accent : t.second, family: SANS });
+        text(ctx, r.b, M + 90, y, t.ink);
         y += r.h;
         rect(ctx, M, y - 22, W, 1, t.rule);
       }
@@ -82,13 +83,12 @@ function photoSummary(t, story, lead, { kind, tag, photo, layout }) {
         y -= h.height;
         title(ctx, h, M, y, own.ink);
         kicker(ctx, own, tag, y - 66);
-        label(ctx, spread, SIZE - M, y - 72, { size: 23, weight: 700, color: own.muted, family: SANS, align: 'right' });
       },
     };
   }
-  const h = headline(t, story.title, { max: 58, min: 38, height: 200, lines: 4 });
+  const h = headline(t, story.title, { max: 66, min: 40, height: 230, lines: 4 });
   const base = 360 + 104 + h.height + 40;
-  const { body, overflow } = fitLead(lead, { weight: 400, family: t.body, max: 34, min: 27, width: W, height: FOOT - 40 - base, lh: 1.44 });
+  const { body, overflow } = fitLead(lead, { weight: 400, family: t.body, max: 40, min: 29, width: W, height: FOOT - 40 - base, lh: 1.4 });
   // Metin kısaysa fotoğraf büyür; sayfanın altında boşluk kalmaz.
   const spare = FOOT - 40 - (base + (body ? body.height : 0));
   // Kullanıcı yüksekliği belirlediyse o kullanılır; metin sığmazsa en küçük yazıyla sınırlanır.
@@ -101,7 +101,6 @@ function photoSummary(t, story, lead, { kind, tag, photo, layout }) {
       drawPhoto(ctx, photo, 0, 10, SIZE, PH);
       credit(ctx, photo.credit, SIZE - 30, 40);
       kicker(ctx, t, tag, PH + 52);
-      ticks(ctx, t, Math.min(n, 8), SIZE - M - 134, PH + 46);
       title(ctx, h, M, top, t.ink);
       rect(ctx, M, bodyTop - 22, 120, 6, t.accent);
       if (body) text(ctx, body, M, bodyTop, t.soft);
@@ -112,13 +111,13 @@ function photoSummary(t, story, lead, { kind, tag, photo, layout }) {
 export function summary(t, story, lead, { kind, tag, photo, layout }) {
   if (photo && layout !== 'yok') return photoSummary(t, story, lead, { kind, tag, photo, layout });
   const long = lead.join(' ');
-  const h = headline(t, story.title, { max: long ? 72 : 100, min: 40, height: long ? 300 : 460, lines: long ? 4 : 6 });
-  const boxH = 150;
+  // Instagram'da hızlı okunsun: büyük başlık, büyük metin, kaynak bilgisi yalnızca alt satırda.
+  const h = headline(t, story.title, { max: long ? 80 : 104, min: 44, height: long ? 320 : 480, lines: long ? 4 : 6 });
+  const boxH = 0;
   const top = 214;
   const bodyTop = top + h.height + 62;
   const short = words(long) < 40;
-  const body = long ? fit(long, { weight: 400, family: t.body, max: short ? 52 : 42, min: 28, width: W, height: FOOT - boxH - 50 - bodyTop, lh: 1.46 }) : null;
-  const n = story.coverage;
+  const body = long ? fit(long, { weight: 400, family: t.body, max: short ? 56 : 46, min: 30, width: W, height: FOOT - 50 - bodyTop, lh: 1.42 }) : null;
   return {
     kind, title: story.title,
     paint(ctx) {
@@ -129,13 +128,6 @@ export function summary(t, story, lead, { kind, tag, photo, layout }) {
       title(ctx, h, M, top + shift, t.ink);
       rect(ctx, M, bodyTop - 34 + shift, 120, 6, t.accent);
       if (body) text(ctx, body, M, bodyTop + shift, t.soft);
-      const y = FOOT - boxH - 28;
-      rect(ctx, M, y, W, boxH, t.panel);
-      rect(ctx, M, y, 8, boxH, t.second);
-      label(ctx, n > 1 ? `${n} yayında yer aldı` : 'Tek kaynaktan', M + 38, y + 30, { size: 30, weight: 800, color: t.ink, family: SANS });
-      label(ctx, sourceNames(story.sources, 4), M + 38, y + 84, { size: 25, weight: 500, color: t.muted, family: SANS, maxW: W - 250 });
-      ticks(ctx, t, Math.min(n, 8), SIZE - M - 170, y + 34);
-      label(ctx, new Date(story.published).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }), SIZE - M - 30, y + 84, { size: 22, weight: 500, color: t.muted, family: SANS, align: 'right' });
     },
   };
 }
@@ -217,6 +209,48 @@ export function details(t, story, list, density) {
       }
     },
   }));
+}
+
+/* ---------------- Dikkat çeken kartlar ---------------- */
+
+/* Rakam kartı: haberdeki çarpıcı sayı kocaman, altında geçtiği cümle */
+export function numberCard(t, story, { value, sentence }) {
+  // Sayı kocaman, birimi altında: "400 bin yolcu" → 400 bin / yolcu
+  const m = /^(%?\s?[\d.,]+%?(?:\s(?:milyar|milyon|bin))?)\s*(.*)$/i.exec(value) || [value, value, ''];
+  const num = fit(m[1].replace(/\s+/g, ' '), { weight: 900, family: SANS, max: 300, min: 110, lines: 2, lh: 0.98 });
+  const unit = m[2] ? fit(m[2], { weight: 800, family: SANS, max: 64, min: 40, lines: 1 }) : null;
+  const body = fit(sentence, { weight: 500, family: t.body, max: 42, min: 28, width: W, lines: 6, height: 300, lh: 1.36 });
+  return {
+    kind: 'rakam', title: story.title,
+    paint(ctx) {
+      const uh = unit ? unit.height + 10 : 0;
+      const block = 70 + num.height + uh + 50 + body.height;
+      const y = 140 + Math.max(0, (FOOT - 180 - block) / 2);
+      kicker(ctx, t, 'Rakamla', y);
+      text(ctx, num, M, y + 70, t.accent);
+      if (unit) text(ctx, unit, M + 6, y + 70 + num.height + 4, t.ink);
+      rect(ctx, M, y + 70 + num.height + uh + 18, 160, 8, t.second);
+      text(ctx, body, M, y + 70 + num.height + uh + 50, t.soft);
+    },
+  };
+}
+
+/* Alıntı kartı: haberde tırnak içinde geçen söz */
+export function quoteCard(t, story, { text: quote, speaker }) {
+  const q = fit(quote, { weight: 600, family: '"EHS Serif", Georgia, serif', max: 64, min: 36, width: W, lines: 7, height: 520, lh: 1.24 });
+  return {
+    kind: 'alinti', title: story.title,
+    paint(ctx) {
+      const block = 150 + q.height + (speaker ? 90 : 0);
+      const y = 120 + Math.max(0, (FOOT - 160 - block) / 2);
+      label(ctx, '“', M - 6, y - 40, { size: 260, weight: 700, color: t.accent, family: '"EHS Serif", Georgia, serif' });
+      text(ctx, q, M, y + 150, t.ink);
+      if (speaker) {
+        rect(ctx, M, y + 150 + q.height + 38, 60, 6, t.accent);
+        label(ctx, speaker, M + 80, y + 150 + q.height + 26, { size: 30, weight: 700, color: t.soft, family: SANS, maxW: W - 80 });
+      }
+    },
+  };
 }
 
 /* ---------------- Ara bilgi slaytları ---------------- */

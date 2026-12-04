@@ -150,6 +150,27 @@ export function drawPhoto(ctx, p, x, y, w, h) {
   ctx.__regions?.push({ type: 'photo', x, y, w, h, ox: iw - w, oy: ih - h, p });
 }
 
+/* Başlıktaki sayılar ve yüzdeler vurgu rengiyle yazılır */
+const HOT = /^[“"(]?(%?\d[\d.,]*%?|yüzde)[\p{L}'’]*[”").,:;!?]*$/u;
+function highlighted(ctx, block, color, hot, align) {
+  ctx.font = block.font;
+  ctx.textAlign = 'left';
+  const space = ctx.measureText(' ').width;
+  block.lines.forEach((line, i) => {
+    const words = line.split(' ');
+    const widths = words.map(w => ctx.measureText(w).width);
+    const total = widths.reduce((a, b) => a + b, 0) + space * (words.length - 1);
+    let x = align === 'center' ? -total / 2 : align === 'right' ? -total : 0;
+    const y = i * block.lh + (block.lh - block.size) / 2;
+    words.forEach((w, j) => {
+      const isHot = HOT.test(w) || (j > 0 && /^yüzde$/i.test(words[j - 1]) && /^\d/.test(w));
+      ctx.fillStyle = isHot ? hot : color;
+      ctx.fillText(w, x, y);
+      x += widths[j] + space;
+    });
+  });
+}
+
 /* Başlık: kullanıcının bu sayfa için verdiği konum, boyut ve renk uygulanır */
 export function title(ctx, block, x, y, color, align = 'left') {
   const e = ctx.__edit || {};
@@ -157,7 +178,8 @@ export function title(ctx, block, x, y, color, align = 'left') {
   ctx.save();
   ctx.translate(x, y + dy);
   ctx.scale(k, k);
-  text(ctx, block, 0, 0, e.color || color, align);
+  if (ctx.__hl) highlighted(ctx, block, e.color || color, ctx.__hl, align);
+  else text(ctx, block, 0, 0, e.color || color, align);
   ctx.restore();
   ctx.font = block.font;
   const wmax = Math.max(...block.lines.map(l => ctx.measureText(l).width)) * k;
@@ -196,7 +218,14 @@ export function frame(ctx, t, meta) {
     label(ctx, meta.brand ? meta.concept : meta.shortDate, SIZE - M, 62, { size: 23, weight: 500, color: t.muted, family: '"EHS Sans"', align: 'right', maxW: 340 });
   }
   rect(ctx, M, FOOT, W, 2, t.rule);
-  const pw = meta.pageNo && !meta.uncounted ? label(ctx, `${index + 1} / ${total}`, SIZE - M, FOOT + 24, { size: 22, weight: 700, color: t.ink, family: '"EHS Sans"', align: 'right' }) : 0;
+  let pw = 0;
+  if (meta.swipe) {
+    // Kapakta sayfa numarası yerine "Kaydır" işareti: kaydırma oranını artırır.
+    const tw = label(ctx, 'Kaydır', SIZE - M - 46, FOOT + 22, { size: 24, weight: 800, color: t.accent, family: '"EHS Sans"', align: 'right' });
+    ctx.strokeStyle = t.accent; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(SIZE - M - 32, FOOT + 35); ctx.lineTo(SIZE - M, FOOT + 35); ctx.moveTo(SIZE - M - 12, FOOT + 25); ctx.lineTo(SIZE - M, FOOT + 35); ctx.lineTo(SIZE - M - 12, FOOT + 45); ctx.stroke();
+    pw = tw + 46;
+  } else if (meta.pageNo && !meta.uncounted) pw = label(ctx, `${index + 1} / ${total}`, SIZE - M, FOOT + 24, { size: 22, weight: 700, color: t.ink, family: '"EHS Sans"', align: 'right' });
   const left = meta.sourceLine || meta.date;
   let room = W - pw - 40;
   if (meta.signature) room -= label(ctx, meta.signature, SIZE - M - pw - (pw ? 30 : 0), FOOT + 24, { size: 22, weight: 600, color: t.muted, family: '"EHS Sans"', align: 'right', maxW: 260 }) + 30;

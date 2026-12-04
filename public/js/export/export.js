@@ -12,7 +12,7 @@ export function slug(str, max = 60) {
   return cut.slice(0, cut.lastIndexOf('-') > 20 ? cut.lastIndexOf('-') : max);
 }
 
-const NAMES = { kapak: 'kapak', icindekiler: 'bu-pakette', ozet: 'ozet', haber: 'haber', detay: 'detay', rakamlar: 'rakamlar', basliklar: 'basliklar', kaynakca: 'kaynakca', kapanis: 'kapanis' };
+const NAMES = { rakam: 'rakam', alinti: 'alinti', kapak: 'kapak', icindekiler: 'kisaca', ozet: 'ozet', haber: 'haber', detay: 'detay', rakamlar: 'rakamlar', basliklar: 'basliklar', kaynakca: 'kaynakca', kapanis: 'kapanis' };
 /* Görsel biçimi: png (varsayılan), jpg ya da webp */
 const FORMATS = { png: { type: 'image/png', ext: 'png' }, jpg: { type: 'image/jpeg', ext: 'jpg' }, webp: { type: 'image/webp', ext: 'webp' } };
 const imageType = settings => FORMATS[settings?.imageFormat] || FORMATS.png;
